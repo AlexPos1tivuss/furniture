@@ -595,6 +595,13 @@ header {
     color: var(--text-color);
 }
 
+.modal-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
 .calculator-container {
     max-width: 1000px;
 }

@@ -515,7 +515,9 @@ const app = {
         const modal = document.getElementById('productModal');
         const addBtn = document.getElementById('addProductBtn');
         const closeBtn = modal.querySelector('.close');
+        const cancelBtn = document.getElementById('cancelProductBtn');
         const form = document.getElementById('productForm');
+        const fileInput = document.getElementById('productImageFile');
 
         addBtn.addEventListener('click', () => {
             this.resetProductForm();
@@ -527,10 +529,18 @@ const app = {
             modal.style.display = 'none';
         });
 
+        cancelBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
         window.addEventListener('click', (e) => {
             if (e.target === modal) {
                 modal.style.display = 'none';
             }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            this.previewImage(e.target.files[0]);
         });
 
         form.addEventListener('submit', (e) => this.saveProduct(e));
@@ -540,6 +550,21 @@ const app = {
         const form = document.getElementById('productForm');
         form.reset();
         document.getElementById('productId').value = '';
+        document.getElementById('productImageUrl').value = '';
+        document.getElementById('imagePreview').innerHTML = '';
+    },
+
+    previewImage(file) {
+        const preview = document.getElementById('imagePreview');
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.innerHTML = `<img src="${e.target.result}" alt="Превью" style="max-width: 200px; max-height: 200px; border-radius: 8px;">`;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.innerHTML = '';
+        }
     },
 
     async editProduct(id) {
@@ -553,7 +578,11 @@ const app = {
             document.getElementById('productPrice').value = product.price;
             document.getElementById('productCost').value = product.cost;
             document.getElementById('productQuantity').value = product.quantity;
-            document.getElementById('productImage').value = product.imageUrl;
+            document.getElementById('productImageUrl').value = product.imageUrl;
+            
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = `<img src="${product.imageUrl}" alt="${product.name}" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+                <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-secondary);">Текущее изображение</p>`;
 
             document.getElementById('modalTitle').textContent = 'Редактировать товар';
             document.getElementById('productModal').style.display = 'block';
@@ -565,6 +594,34 @@ const app = {
     async saveProduct(e) {
         e.preventDefault();
         
+        let imageUrl = document.getElementById('productImageUrl').value || 'images/default.png';
+        
+        const fileInput = document.getElementById('productImageFile');
+        if (fileInput.files && fileInput.files[0]) {
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            try {
+                const uploadResponse = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const uploadData = await uploadResponse.json();
+                
+                if (uploadData.success) {
+                    imageUrl = uploadData.imageUrl;
+                } else {
+                    alert('Ошибка загрузки изображения: ' + uploadData.message);
+                    return;
+                }
+            } catch (error) {
+                console.error('Error uploading file:', error);
+                alert('Ошибка загрузки изображения');
+                return;
+            }
+        }
+        
         const product = {
             id: parseInt(document.getElementById('productId').value) || 0,
             name: document.getElementById('productName').value,
@@ -572,11 +629,11 @@ const app = {
             price: parseFloat(document.getElementById('productPrice').value),
             cost: parseFloat(document.getElementById('productCost').value),
             quantity: parseInt(document.getElementById('productQuantity').value),
-            imageUrl: document.getElementById('productImage').value || 'images/default.png'
+            imageUrl: imageUrl
         };
 
         const isNew = product.id === 0;
-        const url = isNew ? `${API_BASE}/products` : `${API_BASE}/products`;
+        const url = `${API_BASE}/products`;
         const method = isNew ? 'POST' : 'PUT';
 
         try {
