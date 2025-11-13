@@ -384,9 +384,10 @@ const app = {
                 <details>
                     <summary>Товары в заказе</summary>
                     <ul>
-                        ${order.items.map(item => `
-                            <li>${item.productName} - ${item.quantity} шт. x ${item.price.toFixed(2)} руб. = ${item.subtotal.toFixed(2)} руб.</li>
-                        `).join('')}
+                        ${order.items.map(item => {
+                            const subtotal = item.price * item.quantity;
+                            return `<li>${item.productName} - ${item.quantity} шт. x ${item.price.toFixed(2)} руб. = ${subtotal.toFixed(2)} руб.</li>`;
+                        }).join('')}
                     </ul>
                 </details>
             </div>
@@ -475,12 +476,14 @@ const app = {
                         </tr>
                     </thead>
                     <tbody>
-                        ${products.map(product => `
+                        ${products.map(product => {
+                            const profit = product.price - product.cost;
+                            return `
                             <tr style="border-bottom: 1px solid var(--border-color);">
                                 <td style="padding: 1rem;">${product.name}</td>
                                 <td style="padding: 1rem;">${product.price.toFixed(2)} руб.</td>
                                 <td style="padding: 1rem;">${product.cost.toFixed(2)} руб.</td>
-                                <td style="padding: 1rem; color: var(--success-color);">${product.profit.toFixed(2)} руб.</td>
+                                <td style="padding: 1rem; color: var(--success-color);">${profit.toFixed(2)} руб.</td>
                                 <td style="padding: 1rem;">${product.quantity} шт.</td>
                                 <td style="padding: 1rem;">
                                     <button class="btn btn-primary" style="margin-right: 0.5rem; padding: 8px 16px;" onclick="app.editProduct(${product.id})">Изменить</button>
@@ -488,7 +491,8 @@ const app = {
                                     <button class="btn btn-secondary" style="padding: 8px 16px;" onclick="app.deleteProduct(${product.id})">Удалить</button>
                                 </td>
                             </tr>
-                        `).join('')}
+                            `;
+                        }).join('')}
                     </tbody>
                 </table>
             `;
