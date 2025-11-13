@@ -3,6 +3,7 @@ by/mebelminsk/dao/ProductDAO.class
 by/mebelminsk/model/Order.class
 by/mebelminsk/server/JettyServer.class
 by/mebelminsk/model/User.class
+by/mebelminsk/controller/OrderServlet$LocalDateTimeAdapter.class
 by/mebelminsk/controller/ProductServlet.class
 by/mebelminsk/dao/OrderDAO.class
 Main.class

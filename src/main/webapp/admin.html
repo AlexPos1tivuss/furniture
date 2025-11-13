@@ -83,22 +83,56 @@
                 </div>
 
                 <div id="calculatorTab" class="tab-content">
-                    <h2>Калькулятор прибыли</h2>
+                    <h2>Продвинутый калькулятор прибыли</h2>
                     <div class="calculator-container">
                         <form id="calculatorForm">
-                            <div class="form-group">
-                                <label>Выручка (руб.)</label>
-                                <input type="number" id="calcRevenue" step="0.01" value="0">
+                            <div class="calc-section">
+                                <h3>Основные параметры</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Цена продажи (руб.)</label>
+                                        <input type="number" id="calcPrice" step="0.01" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Себестоимость (руб.)</label>
+                                        <input type="number" id="calcCost" step="0.01" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Количество единиц</label>
+                                        <input type="number" id="calcUnits" value="1" min="1">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label>Расходы (руб.)</label>
-                                <input type="number" id="calcCost" step="0.01" value="0">
+
+                            <div class="calc-section">
+                                <h3>Дополнительные расходы</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Доставка (руб.)</label>
+                                        <input type="number" id="calcShipping" step="0.01" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Налоги (%)</label>
+                                        <input type="number" id="calcTax" step="0.1" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Накладные расходы (руб.)</label>
+                                        <input type="number" id="calcOverhead" step="0.01" value="0">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label>Количество единиц</label>
-                                <input type="number" id="calcUnits" value="1">
+
+                            <div class="calc-section">
+                                <h3>Скидка</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Скидка (%)</label>
+                                        <input type="number" id="calcDiscount" step="0.1" value="0" min="0" max="100">
+                                    </div>
+                                </div>
                             </div>
-                            <button type="submit" class="btn btn-primary">Рассчитать</button>
+
+                            <button type="submit" class="btn btn-primary btn-full">Рассчитать</button>
                         </form>
                         <div id="calcResults" class="calc-results"></div>
                     </div>

@@ -636,34 +636,121 @@ const app = {
 
     initCalculator() {
         const form = document.getElementById('calculatorForm');
-        form.addEventListener('submit', async (e) => {
+        form.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            const revenue = parseFloat(document.getElementById('calcRevenue').value);
-            const cost = parseFloat(document.getElementById('calcCost').value);
-            const units = parseInt(document.getElementById('calcUnits').value);
+            const price = parseFloat(document.getElementById('calcPrice').value) || 0;
+            const cost = parseFloat(document.getElementById('calcCost').value) || 0;
+            const units = parseInt(document.getElementById('calcUnits').value) || 1;
+            const shipping = parseFloat(document.getElementById('calcShipping').value) || 0;
+            const taxPercent = parseFloat(document.getElementById('calcTax').value) || 0;
+            const overhead = parseFloat(document.getElementById('calcOverhead').value) || 0;
+            const discountPercent = parseFloat(document.getElementById('calcDiscount').value) || 0;
 
-            try {
-                const response = await fetch(`${API_BASE}/admin/calculate`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ revenue, cost, units })
-                });
+            const priceWithDiscount = price * (1 - discountPercent / 100);
+            const revenue = priceWithDiscount * units;
+            const totalCost = (cost * units) + shipping + overhead;
+            const tax = revenue * (taxPercent / 100);
+            const netRevenue = revenue - tax;
+            const grossProfit = revenue - totalCost;
+            const netProfit = netRevenue - totalCost;
+            const profitPerUnit = units > 0 ? netProfit / units : 0;
+            const grossMargin = revenue > 0 ? (grossProfit / revenue) * 100 : 0;
+            const netMargin = revenue > 0 ? (netProfit / revenue) * 100 : 0;
+            const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+            const markup = cost > 0 ? ((price - cost) / cost) * 100 : 0;
+            
+            const fixedCosts = shipping + overhead;
+            const contributionMarginPerUnit = priceWithDiscount - cost - (priceWithDiscount * taxPercent / 100);
+            const breakEven = contributionMarginPerUnit > 0 ? Math.ceil(fixedCosts / contributionMarginPerUnit) : 0;
 
-                const data = await response.json();
+            document.getElementById('calcResults').innerHTML = `
+                <div class="calc-results-grid">
+                    <div class="calc-result-section">
+                        <h3>Выручка и расходы</h3>
+                        <div class="calc-result-item">
+                            <span>Цена за единицу:</span>
+                            <strong>${price.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Цена с учетом скидки:</span>
+                            <strong>${priceWithDiscount.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Общая выручка:</span>
+                            <strong class="highlight-revenue">${revenue.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Налоги (${taxPercent}%):</span>
+                            <strong>-${tax.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Выручка после налогов:</span>
+                            <strong>${netRevenue.toFixed(2)} руб.</strong>
+                        </div>
+                    </div>
 
-                if (data.success) {
-                    const results = data.result;
-                    document.getElementById('calcResults').innerHTML = `
-                        <h3>Результаты расчета</h3>
-                        <p><strong>Прибыль:</strong> ${results.profit.toFixed(2)} руб.</p>
-                        <p><strong>Прибыль на единицу:</strong> ${results.profitPerUnit.toFixed(2)} руб.</p>
-                        <p><strong>Рентабельность:</strong> ${results.profitMargin.toFixed(2)}%</p>
-                    `;
-                }
-            } catch (error) {
-                console.error('Calculator error:', error);
-            }
+                    <div class="calc-result-section">
+                        <h3>Расходы</h3>
+                        <div class="calc-result-item">
+                            <span>Себестоимость (${units} шт.):</span>
+                            <strong>${(cost * units).toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Доставка:</span>
+                            <strong>${shipping.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Накладные расходы:</span>
+                            <strong>${overhead.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Общие расходы:</span>
+                            <strong class="highlight-cost">${totalCost.toFixed(2)} руб.</strong>
+                        </div>
+                    </div>
+
+                    <div class="calc-result-section">
+                        <h3>Прибыль</h3>
+                        <div class="calc-result-item">
+                            <span>Валовая прибыль:</span>
+                            <strong class="${grossProfit >= 0 ? 'highlight-profit' : 'highlight-loss'}">${grossProfit.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Чистая прибыль:</span>
+                            <strong class="${netProfit >= 0 ? 'highlight-profit' : 'highlight-loss'}">${netProfit.toFixed(2)} руб.</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Прибыль на единицу:</span>
+                            <strong>${profitPerUnit.toFixed(2)} руб.</strong>
+                        </div>
+                    </div>
+
+                    <div class="calc-result-section">
+                        <h3>Показатели эффективности</h3>
+                        <div class="calc-result-item">
+                            <span>Валовая рентабельность:</span>
+                            <strong>${grossMargin.toFixed(2)}%</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Чистая рентабельность:</span>
+                            <strong>${netMargin.toFixed(2)}%</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>ROI (окупаемость):</span>
+                            <strong class="${roi >= 0 ? 'highlight-profit' : 'highlight-loss'}">${roi.toFixed(2)}%</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Наценка:</span>
+                            <strong>${markup.toFixed(2)}%</strong>
+                        </div>
+                        <div class="calc-result-item">
+                            <span>Точка безубыточности:</span>
+                            <strong>${breakEven} шт.</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
         });
     },
 

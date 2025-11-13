@@ -596,7 +596,25 @@ header {
 }
 
 .calculator-container {
-    max-width: 600px;
+    max-width: 1000px;
+}
+
+.calc-section {
+    background: var(--bg-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.calc-section h3 {
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
 }
 
 .calc-results {
@@ -604,6 +622,57 @@ header {
     padding: 1.5rem;
     background: var(--bg-color);
     border-radius: 8px;
+}
+
+.calc-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.calc-result-section {
+    background: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.calc-result-section h3 {
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.5rem;
+}
+
+.calc-result-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.calc-result-item:last-child {
+    border-bottom: none;
+}
+
+.highlight-revenue {
+    color: #2563eb;
+    font-size: 1.1rem;
+}
+
+.highlight-cost {
+    color: #dc2626;
+    font-size: 1.1rem;
+}
+
+.highlight-profit {
+    color: var(--success-color);
+    font-size: 1.1rem;
+}
+
+.highlight-loss {
+    color: var(--error-color);
+    font-size: 1.1rem;
 }
 
 footer {
