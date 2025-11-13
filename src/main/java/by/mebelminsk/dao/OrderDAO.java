@@ -27,17 +27,24 @@ public class OrderDAO {
         try (Connection conn = dbManager.getConnection()) {
             conn.setAutoCommit(false);
 
-            try (PreparedStatement orderStmt = conn.prepareStatement(orderSql, Statement.RETURN_GENERATED_KEYS)) {
-                orderStmt.setInt(1, order.getUserId());
-                orderStmt.setString(2, order.getOrderDate().format(formatter));
-                orderStmt.setDouble(3, order.getTotalAmount());
-                orderStmt.setString(4, order.getStatus());
-                orderStmt.executeUpdate();
+            try {
+                try (PreparedStatement orderStmt = conn.prepareStatement(orderSql)) {
+                    orderStmt.setInt(1, order.getUserId());
+                    orderStmt.setString(2, order.getOrderDate().format(formatter));
+                    orderStmt.setDouble(3, order.getTotalAmount());
+                    orderStmt.setString(4, order.getStatus());
+                    orderStmt.executeUpdate();
+                }
 
-                ResultSet rs = orderStmt.getGeneratedKeys();
-                if (rs.next()) {
-                    int orderId = rs.getInt(1);
+                int orderId = -1;
+                try (Statement stmt = conn.createStatement();
+                     ResultSet rs = stmt.executeQuery("SELECT last_insert_rowid()")) {
+                    if (rs.next()) {
+                        orderId = rs.getInt(1);
+                    }
+                }
 
+                if (orderId > 0) {
                     try (PreparedStatement itemStmt = conn.prepareStatement(itemSql)) {
                         for (OrderItem item : order.getItems()) {
                             itemStmt.setInt(1, orderId);
@@ -52,6 +59,8 @@ public class OrderDAO {
                     conn.commit();
                     return orderId;
                 }
+                
+                conn.rollback();
             } catch (SQLException e) {
                 conn.rollback();
                 throw e;

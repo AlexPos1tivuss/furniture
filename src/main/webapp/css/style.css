@@ -118,7 +118,10 @@ header {
 }
 
 .theme-icon {
-    font-size: 1.2rem;
+    width: 20px;
+    height: 20px;
+    stroke: var(--text-color);
+    transition: stroke 0.3s ease;
 }
 
 .hero {
