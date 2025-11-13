@@ -1,0 +1,15 @@
+/home/runner/workspace/src/main/java/by/mebelminsk/model/User.java
+/home/runner/workspace/src/main/java/by/mebelminsk/server/JettyServer.java
+/home/runner/workspace/src/main/java/by/mebelminsk/model/OrderItem.java
+/home/runner/workspace/src/main/java/by/mebelminsk/dao/UserDAO.java
+/home/runner/workspace/src/main/java/by/mebelminsk/util/PasswordUtils.java
+/home/runner/workspace/src/main/java/by/mebelminsk/controller/ProductServlet.java
+/home/runner/workspace/src/main/java/by/mebelminsk/dao/ProductDAO.java
+/home/runner/workspace/src/main/java/by/mebelminsk/util/DatabaseManager.java
+/home/runner/workspace/src/main/java/by/mebelminsk/dao/OrderDAO.java
+/home/runner/workspace/src/main/java/by/mebelminsk/model/Product.java
+/home/runner/workspace/src/main/java/by/mebelminsk/controller/OrderServlet.java
+/home/runner/workspace/src/main/java/Main.java
+/home/runner/workspace/src/main/java/by/mebelminsk/model/Order.java
+/home/runner/workspace/src/main/java/by/mebelminsk/controller/AdminServlet.java
+/home/runner/workspace/src/main/java/by/mebelminsk/controller/AuthServlet.java

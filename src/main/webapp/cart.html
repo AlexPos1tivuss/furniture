@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина - Мебель Минск</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="nav-container">
+            <div class="logo">Мебель Минск</div>
+            <div class="nav-menu">
+                <a href="shop.html" class="nav-link">Магазин</a>
+                <a href="cart.html" class="nav-link active">
+                    Корзина <span class="cart-count" id="cartCount">0</span>
+                </a>
+                <a href="profile.html" class="nav-link">Профиль</a>
+                <a href="#" class="nav-link" id="logoutBtn">Выйти</a>
+                <button class="theme-toggle" id="themeToggle">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cart-section">
+            <div class="container">
+                <h1 class="fade-in">Корзина</h1>
+                <div class="cart-container">
+                    <div id="cartItems" class="cart-items"></div>
+                    <div class="cart-summary">
+                        <h3>Итого</h3>
+                        <div class="cart-total">
+                            <span>Общая сумма:</span>
+                            <span id="cartTotal">0.00 руб.</span>
+                        </div>
+                        <button class="btn btn-primary btn-full" id="checkoutBtn">Оформить заказ</button>
+                        <a href="shop.html" class="btn btn-secondary btn-full">Продолжить покупки</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Мебель Минск. Все права защищены.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
