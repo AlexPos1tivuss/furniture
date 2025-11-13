@@ -1,11 +1,13 @@
 package by.mebelminsk.controller;
 
+import by.mebelminsk.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 
 import java.io.File;
@@ -34,16 +36,32 @@ public class FileUploadServlet extends HttpServlet {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         
+        HttpSession session = request.getSession(false);
+        if (session == null || session.getAttribute("user") == null) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.getWriter().write("{\"success\":false,\"message\":\"Требуется авторизация\"}");
+            return;
+        }
+        
+        User user = (User) session.getAttribute("user");
+        if (!user.isAdmin()) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.getWriter().write("{\"success\":false,\"message\":\"Доступ запрещен. Требуются права администратора\"}");
+            return;
+        }
+        
         try {
             Part filePart = request.getPart("file");
             
             if (filePart == null || filePart.getSize() == 0) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().write("{\"success\":false,\"message\":\"Файл не выбран\"}");
                 return;
             }
             
             String contentType = filePart.getContentType();
             if (contentType == null || !contentType.startsWith("image/")) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
                 response.getWriter().write("{\"success\":false,\"message\":\"Можно загружать только изображения\"}");
                 return;
             }
@@ -70,12 +88,15 @@ public class FileUploadServlet extends HttpServlet {
             
             String imageUrl = UPLOAD_DIR + "/" + safeFileName;
             
+            response.setStatus(HttpServletResponse.SC_OK);
             response.getWriter().write("{\"success\":true,\"imageUrl\":\"" + imageUrl + "\",\"message\":\"Изображение загружено успешно\"}");
             
         } catch (IllegalStateException e) {
-            response.getWriter().write("{\"success\":false,\"message\":\"Файл слишком большой\"}");
+            response.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+            response.getWriter().write("{\"success\":false,\"message\":\"Файл слишком большой (максимум 10MB)\"}");
         } catch (Exception e) {
             e.printStackTrace();
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"success\":false,\"message\":\"Ошибка загрузки: " + e.getMessage() + "\"}");
         }
     }
