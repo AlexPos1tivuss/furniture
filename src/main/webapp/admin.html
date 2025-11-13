@@ -47,6 +47,7 @@
                             <h3 id="modalTitle">Добавить товар</h3>
                             <form id="productForm">
                                 <input type="hidden" id="productId">
+                                <input type="hidden" id="productImageUrl">
                                 <div class="form-group">
                                     <label>Название</label>
                                     <input type="text" id="productName" required>
@@ -68,10 +69,14 @@
                                     <input type="number" id="productQuantity" required>
                                 </div>
                                 <div class="form-group">
-                                    <label>URL изображения</label>
-                                    <input type="text" id="productImage" placeholder="images/product.png">
+                                    <label>Изображение товара</label>
+                                    <input type="file" id="productImageFile" accept="image/*">
+                                    <div id="imagePreview" style="margin-top: 10px;"></div>
                                 </div>
-                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                                <div class="modal-buttons">
+                                    <button type="button" class="btn btn-secondary" id="cancelProductBtn">Отмена</button>
+                                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                                </div>
                             </form>
                         </div>
                     </div>
